@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Looking too pretty and beautiful🌷!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Looking too pretty and beautiful🌷!</h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Magic Flower Box</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #e0f2fe, #fff7ed);
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        /* The Box Container */
+        .box-container {
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .box-container:hover {
+            transform: scale(1.05);
+        }
+
+        /* Box Visuals */
+        .box-emoji {
+            font-size: 100px;
+            display: block;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+        }
+
+        .label {
+            margin-top: 10px;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #d97706;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            letter-spacing: 1px;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="box-container" id="flowerBox" onclick="openBox()">
+        <span class="box-emoji" id="boxIcon">🎁</span>
+        <div class="label" id="boxLabel">CLICK TO OPEN</div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const boxIcon = document.getElementById('boxIcon');
+        const boxLabel = document.getElementById('boxLabel');
+
+        let flowers = [];
+        let isRaining = false;
+
+        // Resize canvas
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Flower {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = -50 - (Math.random() * canvas.height); // Start at different heights
+                this.size = Math.random() * 15 + 15;
+                this.speed = Math.random() * 2 + 1.5;
+                this.angle = Math.random() * 360;
+                this.spin = (Math.random() - 0.5) * 2;
+                this.wind = (Math.random() - 0.5) * 1;
+                this.type = Math.random() > 0.5 ? 'sunflower' : 'tulip';
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle * Math.PI / 180);
+                
+                if (this.type === 'sunflower') {
+                    this.drawSunflower();
+                } else {
+                    this.drawTulip();
+                }
+                
+                ctx.restore();
+            }
+
+            drawSunflower() {
+                // Petals
+                ctx.fillStyle = "#fbbf24";
+                for (let i = 0; i < 8; i++) {
+                    ctx.rotate(Math.PI / 4);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 8, 4, 9, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Center
+                ctx.fillStyle = "#451a03";
+                ctx.beginPath();
+                ctx.arc(0, 0, 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            drawTulip() {
+                ctx.fillStyle = "#f43f5e";
+                ctx.beginPath();
+                ctx.arc(0, 0, 10, 0, Math.PI);
+                ctx.lineTo(-10, -12);
+                ctx.lineTo(-5, -6);
+                ctx.lineTo(0, -12);
+                ctx.lineTo(5, -6);
+                ctx.lineTo(10, -12);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            update() {
+                this.y += this.speed;
+                this.x += Math.sin(this.y / 40) + this.wind;
+                this.angle += this.spin;
+
+                // Reset to top when it hits bottom
+                if (this.y > canvas.height + 50) {
+                    this.y = -50;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+        }
+
+        function openBox() {
+            if (isRaining) return; // Prevent multiple clicks
+            
+            isRaining = true;
+            boxIcon.innerText = "📦"; // Opened box
+            boxLabel.innerText = "IT'S RAINING with your favourite FLOWERS!";
+            
+            // Create the initial set of flowers
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    flowers.push(new Flower());
+                }, i * 100); // Gradual start
+            }
+
+            // Animate box disappearing slightly
+            setTimeout(() => {
+                document.getElementById('flowerBox').style.opacity = "0.3";
+            }, 2000);
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            flowers.forEach(flower => {
+                flower.update();
+                flower.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
